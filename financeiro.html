@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanceiroApp</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #c8f135;
+    --accent-dim: rgba(200,241,53,0.12);
+    --red: #ff4d4d;
+    --red-dim: rgba(255,77,77,0.12);
+    --text: #f0f0f0;
+    --muted: #666;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #login-screen::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    border-radius: 50%;
+  }
+
+  #login-screen::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,241,53,0.05) 0%, transparent 70%);
+    bottom: -50px; left: -50px;
+    border-radius: 50%;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.6s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+
+  .login-sub {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-bottom: 36px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], input[type="password"], input[type="number"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .btn:hover { opacity: 0.88; }
+  .btn:active { transform: scale(0.98); }
+
+  .login-error {
+    color: var(--red);
+    font-size: 0.85rem;
+    margin-top: 12px;
+    text-align: center;
+    display: none;
+  }
+
+  /* ── APP ── */
+  #app-screen { display: none; min-height: 100vh; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-user {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* Main */
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+  /* Cards summary */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .summary-card:nth-child(1) { animation-delay: 0.05s; }
+  .summary-card:nth-child(2) { animation-delay: 0.1s; }
+  .summary-card:nth-child(3) { animation-delay: 0.15s; }
+
+  .summary-card.green { border-color: rgba(200,241,53,0.25); }
+  .summary-card.red   { border-color: rgba(255,77,77,0.25); }
+  .summary-card.blue  { border-color: rgba(99,179,237,0.25); }
+
+  .card-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .card-value {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    letter-spacing: -1px;
+  }
+
+  .summary-card.green .card-value { color: var(--accent); }
+  .summary-card.red   .card-value { color: var(--red); }
+  .summary-card.blue  .card-value { color: #63b3ed; }
+
+  /* Content grid */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 24px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title span {
+    font-size: 0.7rem;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .radio-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .radio-btn {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .radio-btn.active-income { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .radio-btn.active-expense { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+  .btn-add {
+    width: 100%;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 4px;
+  }
+
+  .btn-add:hover { opacity: 0.88; }
+
+  /* Transactions */
+  .transactions-panel { animation-delay: 0.25s; }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    background: var(--surface2);
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .tx-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; }
+
+  .tx-list::-webkit-scrollbar { width: 4px; }
+  .tx-list::-webkit-scrollbar-track { background: transparent; }
+  .tx-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid transparent;
+    animation: fadeUp 0.3s ease;
+    transition: border-color 0.2s;
+  }
+
+  .tx-item:hover { border-color: var(--border); }
+
+  .tx-left { display: flex; align-items: center; gap: 12px; }
+
+  .tx-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+
+  .tx-icon.income { background: var(--accent-dim); }
+  .tx-icon.expense { background: var(--red-dim); }
+
+  .tx-desc { font-size: 0.9rem; font-weight: 500; }
+  .tx-date { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .tx-right { display: flex; align-items: center; gap: 12px; }
+
+  .tx-amount { font-weight: 600; font-size: 0.95rem; }
+  .tx-amount.income { color: var(--accent); }
+  .tx-amount.expense { color: var(--red); }
+
+  .tx-delete {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .tx-delete:hover { background: var(--red-dim); color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 700px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .content-grid { grid-template-columns: 1fr; }
+    header { padding: 16px; }
+    .header-logo { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">FinanceiroApp</div>
+    <div class="login-sub">Controle financeiro pessoal</div>
+    <label>Usuário</label>
+    <input type="text" id="username" placeholder="admin" autocomplete="off">
+    <label>Senha</label>
+    <input type="password" id="password" placeholder="••••••">
+    <button class="btn" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <header>
+    <div class="header-logo">FinanceiroApp</div>
+    <div class="header-right">
+      <div class="header-user">👤 admin</div>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Summary -->
+    <div class="summary-grid">
+      <div class="summary-card green">
+        <div class="card-label">💰 Receitas</div>
+        <div class="card-value" id="total-income">R$ 0,00</div>
+      </div>
+      <div class="summary-card red">
+        <div class="card-label">💸 Gastos</div>
+        <div class="card-value" id="total-expense">R$ 0,00</div>
+      </div>
+      <div class="summary-card blue">
+        <div class="card-label">📊 Saldo</div>
+        <div class="card-value" id="balance">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <!-- Form -->
+      <div class="panel">
+        <div class="panel-title">Nova Transação <span>Registrar</span></div>
+
+        <div class="radio-group">
+          <div class="radio-btn active-income" id="btn-income" onclick="setType('income')">+ Receita</div>
+          <div class="radio-btn" id="btn-expense" onclick="setType('expense')">− Gasto</div>
+        </div>
+
+        <label>Descrição</label>
+        <input type="text" id="desc" placeholder="Ex: Salário, Aluguel…">
+
+        <label>Valor (R$)</label>
+        <input type="number" id="amount" placeholder="0,00" step="0.01" min="0">
+
+        <label>Categoria</label>
+        <select id="category">
+          <option value="Salário">💼 Salário</option>
+          <option value="Freelance">🖥️ Freelance</option>
+          <option value="Investimento">📈 Investimento</option>
+          <option value="Alimentação">🍔 Alimentação</option>
+          <option value="Transporte">🚗 Transporte</option>
+          <option value="Moradia">🏠 Moradia</option>
+          <option value="Saúde">💊 Saúde</option>
+          <option value="Lazer">🎮 Lazer</option>
+          <option value="Outro">📦 Outro</option>
+        </select>
+
+        <button class="btn-add" onclick="addTransaction()">Adicionar</button>
+      </div>
+
+      <!-- Transactions -->
+      <div class="panel transactions-panel">
+        <div class="panel-title">Transações <span id="tx-count">0</span></div>
+        <div class="filter-bar">
+          <button class="filter-btn active" id="f-all" onclick="setFilter('all')">Todos</button>
+          <button class="filter-btn" id="f-income" onclick="setFilter('income')">Receitas</button>
+          <button class="filter-btn" id="f-expense" onclick="setFilter('expense')">Gastos</button>
+        </div>
+        <div class="tx-list" id="tx-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let currentType = 'income';
+  let currentFilter = 'all';
+
+  // ── Auth ──
+  function doLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value.trim();
+    if (u === 'admin' && p === 'admin') {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+      renderAll();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-screen').style.display = 'none';
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('login-error').style.display = 'none';
+  }
+
+  // ── Data ──
+  function getData() {
+    return JSON.parse(localStorage.getItem('finapp_txs') || '[]');
+  }
+
+  function saveData(txs) {
+    localStorage.setItem('finapp_txs', JSON.stringify(txs));
+  }
+
+  // ── Form ──
+  function setType(type) {
+    currentType = type;
+    document.getElementById('btn-income').className = 'radio-btn' + (type === 'income' ? ' active-income' : '');
+    document.getElementById('btn-expense').className = 'radio-btn' + (type === 'expense' ? ' active-expense' : '');
+  }
+
+  function addTransaction() {
+    const desc = document.getElementById('desc').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const category = document.getElementById('category').value;
+
+    if (!desc || isNaN(amount) || amount <= 0) {
+      alert('Preencha a descrição e um valor válido.');
+      return;
+    }
+
+    const txs = getData();
+    txs.unshift({
+      id: Date.now(),
+      type: currentType,
+      desc,
+      amount,
+      category,
+      date: new Date().toLocaleDateString('pt-BR')
+    });
+    saveData(txs);
+
+    document.getElementById('desc').value = '';
+    document.getElementById('amount').value = '';
+    renderAll();
+  }
+
+  function deleteTransaction(id) {
+    const txs = getData().filter(t => t.id !== id);
+    saveData(txs);
+    renderAll();
+  }
+
+  // ── Filter ──
+  function setFilter(f) {
+    currentFilter = f;
+    ['all','income','expense'].forEach(k => {
+      document.getElementById('f-' + k).className = 'filter-btn' + (k === f ? ' active' : '');
+    });
+    renderList();
+  }
+
+  // ── Render ──
+  function fmt(val) {
+    return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function renderAll() {
+    const txs = getData();
+    const income  = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const bal = income - expense;
+
+    document.getElementById('total-income').textContent  = fmt(income);
+    document.getElementById('total-expense').textContent = fmt(expense);
+    const balEl = document.getElementById('balance');
+    balEl.textContent = fmt(bal);
+    balEl.style.color = bal >= 0 ? '#63b3ed' : 'var(--red)';
+
+    renderList();
+  }
+
+  function renderList() {
+    const txs = getData();
+    const filtered = currentFilter === 'all' ? txs : txs.filter(t => t.type === currentFilter);
+    const list = document.getElementById('tx-list');
+    document.getElementById('tx-count').textContent = filtered.length;
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty-state">Nenhuma transação encontrada.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-icon ${t.type}">${t.type === 'income' ? '↑' : '↓'}</div>
+          <div>
+            <div class="tx-desc">${t.desc}</div>
+            <div class="tx-date">${t.category} · ${t.date}</div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${t.type}">${t.type === 'income' ? '+' : '-'} ${fmt(t.amount)}</div>
+          <button class="tx-delete" onclick="deleteTransaction(${t.id})" title="Remover">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
